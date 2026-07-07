@@ -72,7 +72,7 @@ python -m lateralex.pipeline_dryrun --task-id lx-demo \
 弱いモデルで運用する場合は、人間が`validate.py`/`route.py`を手動実行し、各hopのJSONを直接確認する。schemaがそのまま検証プロトコルになる。
 
 ## 状態
-schema群・決定論層（`validate.py`/`route.py`/`logger.py`）・DOCTRINE・3エージェント全プロンプト・DISPATCHER手順書・VERIFICATIONは実装・テスト済み（69テスト合格、golden 3hop expense-appフィクスチャのE2Eドライラン含む）。他モデルランタイム（Codex/Gemini）への移植性は`core/`分離を除き未検証（`adapters/README.md`公開時に追記予定）——本READMEの中で唯一、実証済みの事実ではなく設計意図に留まる主張。
+schema群・決定論層（`validate.py`/`route.py`/`logger.py`）・DOCTRINE・3エージェント全プロンプト・DISPATCHER手順書・VERIFICATIONは実装・テスト済み（69テスト合格、golden 3hop expense-appフィクスチャのE2Eドライラン含む）。他モデルランタイム（Codex/Gemini）への移植性は`core/`/`schemas/`/`scripts/`分離を除き未検証——移植側で既に分離済みの部分と、これから書く必要がある部分は[`adapters/README.md`](adapters/README.md)参照。本READMEの中で唯一、実証済みの事実ではなく設計意図に留まる主張。
 
 ## ライセンス
 MIT — [LICENSE](LICENSE)参照。© 2026 GiHiro888。

@@ -72,7 +72,7 @@ python -m lateralex.pipeline_dryrun --task-id lx-demo \
 On a weaker model, a human runs `validate.py`/`route.py` by hand and checks each hop's JSON directly — the schema is the verification protocol either way.
 
 ## Status
-Schemas, the decision-layer (`validate.py`/`route.py`/`logger.py`), DOCTRINE, all three agent prompts, the DISPATCHER runbook, and VERIFICATION are implemented and tested (69 passing tests, including an end-to-end dry run of the golden 3-hop expense-app fixture). Portability to other model runtimes (Codex/Gemini) beyond the `core/` split is un-verified (see `adapters/README.md` when it lands) — that's the one claim in this README that's still a design intent, not a demonstrated fact.
+Schemas, the decision-layer (`validate.py`/`route.py`/`logger.py`), DOCTRINE, all three agent prompts, the DISPATCHER runbook, and VERIFICATION are implemented and tested (69 passing tests, including an end-to-end dry run of the golden 3-hop expense-app fixture). Portability to other model runtimes (Codex/Gemini) beyond the `core/`/`schemas/`/`scripts/` split is un-verified — see [`adapters/README.md`](adapters/README.md) for what's already separated for a port vs. what a port still needs to write. That's the one claim in this README that's still a design intent, not a demonstrated fact.
 
 ## License
 MIT — see [LICENSE](LICENSE). © 2026 GiHiro888.
