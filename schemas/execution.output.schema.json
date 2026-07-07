@@ -24,7 +24,7 @@
         "evidence_ref": {"type": "string"}
       },
       "if": {
-        "properties": {"status": {"enum": ["pass", "fail"]}},
+        "properties": {"status": {"$ref": "vocab.json#/$defs/test_status_terminal"}},
         "required": ["status"]
       },
       "then": {

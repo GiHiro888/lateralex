@@ -74,6 +74,11 @@
       "type": "string",
       "enum": ["pass", "fail", "skipped", "not_run"]
     },
+    "test_status_terminal": {
+      "type": "string",
+      "enum": ["pass", "fail"],
+      "description": "subset of test_status that requires evidence_ref (execution.output.schema.json's if/then); kept as its own $def so that condition never repeats the literal strings"
+    },
     "open_item_reason": {
       "type": "string",
       "enum": ["blocked_by_decision", "out_of_scope", "needs_research", "failed"]
