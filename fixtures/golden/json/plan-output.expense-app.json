@@ -45,8 +45,8 @@
       {"id": "T13", "title": "税額back-calc表示", "description": "端数処理仕様（floor/round/ceil）確定後に実装", "depends_on": ["T5"], "agent_hint": "execution", "acceptance": "確定した端数処理で税額が表示される"}
     ],
     "open_questions": [
-      {"id": "Q1", "question": "税金の端数処理（floor/round/ceil）をどれにするか", "blocking": true, "suggested_method": "human"},
-      {"id": "Q2", "question": "親子明細のCSV出力方式（親行のみ/親子混在/別ファイル）をどれにするか", "blocking": true, "suggested_method": "human"}
+      {"id": "Q1", "question": "税金の端数処理（floor/round/ceil）をどれにするか", "blocking": false, "suggested_method": "human"},
+      {"id": "Q2", "question": "親子明細のCSV出力方式（親行のみ/親子混在/別ファイル）をどれにするか", "blocking": false, "suggested_method": "human"}
     ],
     "research_needed": true,
     "research_requests": [
