@@ -1,0 +1,9 @@
+{
+  "agent": "execution",
+  "reads_files": true,
+  "writes_files": true,
+  "runs_commands": true,
+  "web_search": false,
+  "web_fetch": false,
+  "description": "Full read/write/execute -- the only agent that produces code, diffs, or documents. Runtime adapters translate these abstract capabilities into their own tool-permission format (see .claude/agents/lateralex-execution.md for the Claude Code translation)."
+}

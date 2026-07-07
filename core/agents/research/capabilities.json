@@ -1,0 +1,9 @@
+{
+  "agent": "research",
+  "reads_files": true,
+  "writes_files": false,
+  "runs_commands": false,
+  "web_search": true,
+  "web_fetch": true,
+  "description": "Read + search/fetch, never writes. Runtime adapters translate these abstract capabilities into their own tool-permission format (see .claude/agents/lateralex-research.md for the Claude Code translation)."
+}

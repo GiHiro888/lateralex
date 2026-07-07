@@ -1,0 +1,9 @@
+{
+  "agent": "plan",
+  "reads_files": true,
+  "writes_files": false,
+  "runs_commands": false,
+  "web_search": false,
+  "web_fetch": false,
+  "description": "Read-only: structures a request, never executes or investigates it. Runtime adapters translate these abstract capabilities into their own tool-permission format (see .claude/agents/lateralex-plan.md for the Claude Code translation)."
+}
