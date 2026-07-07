@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-090000-readme-rewrite",
+  "hop": 1,
+  "agent": "plan",
+  "timestamp": "2026-07-07T09:00:00+09:00",
+  "status": "ok",
+  "confidence": "high",
+  "route_request": {"next": "execution", "reason": "trivial"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "purpose": "READMEを書き直す",
+    "success_criteria": [],
+    "constraints": [],
+    "assumptions": [],
+    "risks": [],
+    "work_units": [
+      {"id": "T1", "title": "書き直し", "description": "全面改稿", "depends_on": [], "agent_hint": "execution", "acceptance": "一致"}
+    ],
+    "open_questions": [],
+    "research_needed": false,
+    "research_requests": []
+  }
+}

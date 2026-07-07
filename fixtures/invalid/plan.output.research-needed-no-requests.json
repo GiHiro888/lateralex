@@ -1,0 +1,26 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-100000-router-analysis",
+  "hop": 1,
+  "agent": "plan",
+  "timestamp": "2026-07-07T10:00:00+09:00",
+  "status": "ok",
+  "confidence": "mid",
+  "route_request": {"next": "research", "reason": "needs research"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "purpose": "既存Router設計の問題点を分析する",
+    "verdict": "条件付きGo",
+    "success_criteria": [],
+    "constraints": [],
+    "assumptions": [],
+    "risks": [],
+    "work_units": [
+      {"id": "T1", "title": "分析", "description": "分析レポート作成", "depends_on": [], "agent_hint": "execution", "acceptance": "レポート存在"}
+    ],
+    "open_questions": [],
+    "research_needed": true,
+    "research_requests": []
+  }
+}

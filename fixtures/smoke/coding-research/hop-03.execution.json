@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-100000-router-analysis",
+  "hop": 3,
+  "agent": "execution",
+  "timestamp": "2026-07-07T10:20:00+09:00",
+  "status": "ok",
+  "confidence": "high",
+  "route_request": {"next": "done", "reason": "分析完了・計画済み作業単位を全て消化"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "deliverables": [
+      {"work_unit_id": "T1", "type": "document", "content_ref": "artifacts/router-analysis.md", "summary": "Router責務漏れの分析と修正方針"}
+    ],
+    "diffs": [],
+    "test_results": [],
+    "self_review": {
+      "severity_findings": [
+        {"severity": "Medium", "statement": "task_type判定ロジックがRouter内に漏れている", "ref": "router/route.py:42"}
+      ],
+      "strengths": ["ログ出力の形式は整理されている"]
+    },
+    "red_team_result": {
+      "passed": true,
+      "issues": [],
+      "fixes": ["判定ロジックをAgent側のcapabilities.jsonへ移動する"]
+    },
+    "open_items": [],
+    "scope_check": {"within_plan": true, "exceptions": []},
+    "completed_work_units": ["T1"],
+    "remaining_work_units": []
+  }
+}

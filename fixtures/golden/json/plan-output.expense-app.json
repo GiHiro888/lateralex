@@ -1,0 +1,56 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260614-090000-expense-app",
+  "hop": 1,
+  "agent": "plan",
+  "timestamp": "2026-06-14T09:00:00+09:00",
+  "status": "ok",
+  "confidence": "high",
+  "route_request": {"next": "research", "reason": "ID方式変更(crypto.randomUUID)の非HTTPS互換性が未検証のため"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "purpose": "expense-app（個人経費管理システム）へのメモ・支払方法・税率・データ統合・親子明細の5機能追加設計",
+    "verdict": "Go",
+    "success_criteria": [
+      {"id": "S1", "statement": "旧バックアップを新版で読み込め、新バックアップを旧版で読み込める（双方向互換）", "verifiable_by": "JSONファイルの相互インポートで検証"},
+      {"id": "S2", "statement": "T1-T4完了時点でCSV/JSON双方の既存データが破損しない", "verifiable_by": "登録→精算→削除→CSV→バックアップ→復元→全消去の回帰チェック"}
+    ],
+    "constraints": [
+      {"id": "C1", "statement": "単一HTMLファイル構成を維持し新規ライブラリを追加しない", "source": "origin/fable5-audit-transcript.md turn7"},
+      {"id": "C2", "statement": "既存フィールドは全てoptionalとし、マイグレーション不要とする", "source": "origin/fable5-audit-transcript.md turn7 セクション2"}
+    ],
+    "assumptions": [
+      {"id": "A1", "statement": "現行バリデータisValidDbは未知フィールドを拒否しないため、新規フィールドを全てoptionalとすれば既存データとの後方互換が保たれる", "verified": true, "evidence": "origin/fable5-audit-transcript.md turn7 セクション3"},
+      {"id": "A2", "statement": "税率はper-receipt（レシート単位）で保持すれば当面問題ない", "verified": false}
+    ],
+    "risks": [
+      {"id": "R1", "severity": "Medium", "statement": "手動編集した不正値（例: taxRate:\"10%\"）がロード時に全件拒否を招く（all-or-nothing検証）", "trigger_condition": "新バリデーションを厳格化した場合", "mitigation": "不正フィールドのみ除外して継続する方式を検討"},
+      {"id": "R2", "severity": "High", "statement": "現行CSVにid列が無く、Feature5のCSVマージで重複排除が原理的に不可能", "trigger_condition": "CSVマージ機能を実装した場合", "mitigation": "CSVマージは見送り、JSON統合のみ提供"},
+      {"id": "R3", "severity": "Medium", "statement": "入力フォーム拡張でモバイル表示が縦に長くなる", "trigger_condition": "6項目まで表示項目を増やした場合", "mitigation": "空欄項目は非表示にする既存パターンをtaxRate/paymentにも適用"}
+    ],
+    "work_units": [
+      {"id": "T1", "title": "memoフィールド追加", "description": "フォーム+addEntry検証+isValidExpense+表示（空なら非表示）+モーダル表示。escapeHtml必須", "depends_on": [], "agent_hint": "execution", "acceptance": "memo未入力時は行/モーダルに表示されない。XSS入力がエスケープされる"},
+      {"id": "T2", "title": "memoのCSV列追加", "description": "csvSafe適用+\"\"エスケープ", "depends_on": ["T1"], "agent_hint": "execution", "acceptance": "カンマ・改行・引用符を含むmemoが1セルとして正しく出力される"},
+      {"id": "T3", "title": "paymentフィールド追加", "description": "select要素+ホワイトリスト検証+表示+CSV列", "depends_on": [], "agent_hint": "execution", "acceptance": "PAYMENT_METHODS外の値が拒否される"},
+      {"id": "T4", "title": "taxRateフィールド追加", "description": "select（8/10/未分類）+enum検証", "depends_on": [], "agent_hint": "execution", "acceptance": "8/10以外の値が拒否される"},
+      {"id": "T5", "title": "税率別集計表示", "description": "未精算合計の下に「10%対象: ¥n / 8%対象: ¥n / 未分類: ¥n」を表示", "depends_on": ["T4"], "agent_hint": "execution", "acceptance": "集計値が個別レコードの合算と一致する"},
+      {"id": "T6", "title": "CSVへの税率列追加", "description": "taxRate列をCSV出力に追加", "depends_on": ["T4"], "agent_hint": "execution", "acceptance": "既存CSV読者が新列を無視して読める"},
+      {"id": "T7", "title": "JSON統合（ロジック層）", "description": "ファイル読込+isValidDb検証+ID重複検出（String(id)比較）+精算孤児参照チェック関数。UIなし", "depends_on": ["T1", "T2", "T3", "T4"], "agent_hint": "execution", "acceptance": "重複IDが検出され、孤児精算参照が検出される"},
+      {"id": "T8", "title": "JSON統合（UI層）", "description": "プレビューモーダル（追加n件/重複スキップn件/警告）+実行前自動バックアップ（既存expense_db_backup_パターン再利用）", "depends_on": ["T7"], "agent_hint": "execution", "acceptance": "統合実行前に自動バックアップが作成される"},
+      {"id": "T9", "title": "親子明細（構造）", "description": "items（optional）+検証（名称長・金額正整数・件数上限）", "depends_on": ["T7"], "agent_hint": "execution", "acceptance": "不正な明細行が拒否される"},
+      {"id": "T10", "title": "親子明細（入力）", "description": "動的行追加UI+合計不一致時の警告（警告のみ・登録は許可）", "depends_on": ["T9"], "agent_hint": "execution", "acceptance": "合計不一致でも警告付きで登録できる"},
+      {"id": "T11", "title": "親子明細（表示）", "description": "一覧で明細を持つ行にマーク+モーダルで子明細を表示", "depends_on": ["T9"], "agent_hint": "execution", "acceptance": "明細ありの行が視覚的に区別できる"},
+      {"id": "T12", "title": "親子明細のCSV出力方式", "description": "方式（親行のみ/親子混在/別ファイル）は人間決定が前提。決定後に実装", "depends_on": ["T11"], "agent_hint": "execution", "acceptance": "決定された方式でCSVが出力される"},
+      {"id": "T13", "title": "税額back-calc表示", "description": "端数処理仕様（floor/round/ceil）確定後に実装", "depends_on": ["T5"], "agent_hint": "execution", "acceptance": "確定した端数処理で税額が表示される"}
+    ],
+    "open_questions": [
+      {"id": "Q1", "question": "税金の端数処理（floor/round/ceil）をどれにするか", "blocking": true, "suggested_method": "human"},
+      {"id": "Q2", "question": "親子明細のCSV出力方式（親行のみ/親子混在/別ファイル）をどれにするか", "blocking": true, "suggested_method": "human"}
+    ],
+    "research_needed": true,
+    "research_requests": [
+      {"id": "RR1", "question": "ID方式をcrypto.randomUUID()に変更する場合、非HTTPS環境での互換性はどうか", "why": "D4（ID精度問題）対応でUUID化する前提が崩れないか検証が必要", "sources_hint": "core/references/checklist-frontend.md"}
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-090000-readme-rewrite",
+  "hop": 2,
+  "agent": "execution",
+  "timestamp": "2026-07-07T09:05:00+09:00",
+  "status": "ok",
+  "confidence": "high",
+  "route_request": {"next": "done", "reason": "done"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "deliverables": [],
+    "diffs": [],
+    "test_results": [
+      {"name": "pytest tests/", "command": "pytest", "status": "pass"}
+    ],
+    "self_review": {"severity_findings": [], "strengths": []},
+    "red_team_result": {"passed": true, "issues": [], "fixes": []},
+    "open_items": [],
+    "scope_check": {"within_plan": true, "exceptions": []},
+    "completed_work_units": ["T1"],
+    "remaining_work_units": []
+  }
+}

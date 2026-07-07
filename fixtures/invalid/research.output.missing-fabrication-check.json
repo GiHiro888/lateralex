@@ -1,0 +1,26 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-100000-router-analysis",
+  "hop": 2,
+  "agent": "research",
+  "timestamp": "2026-07-07T10:10:00+09:00",
+  "status": "ok",
+  "confidence": "high",
+  "route_request": {"next": "execution", "reason": "done"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "answers": [
+      {
+        "request_id": "RR1",
+        "conclusion": "調査結果",
+        "applicability": "即採用",
+        "confidence": "high",
+        "evidence": [{"type": "code", "ref": "router/route.py:42", "accessed": "2026-07-07"}],
+        "counter_evidence": []
+      }
+    ],
+    "unresolved": [],
+    "plan_impact": {"level": "none", "rationale": "影響なし"}
+  }
+}

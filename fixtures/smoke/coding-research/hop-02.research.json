@@ -1,0 +1,29 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-100000-router-analysis",
+  "hop": 2,
+  "agent": "research",
+  "timestamp": "2026-07-07T10:10:00+09:00",
+  "status": "ok",
+  "confidence": "high",
+  "route_request": {"next": "execution", "reason": "調査完了・計画への影響なし"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "answers": [
+      {
+        "request_id": "RR1",
+        "conclusion": "router/route.py内にtask_type別のswitch分岐がAgent固有の判定ロジックを含んでいた",
+        "applicability": "即採用",
+        "confidence": "high",
+        "evidence": [
+          {"type": "code", "ref": "router/route.py:42", "quote": "if task_type == 'writing': ...", "accessed": "2026-07-07"}
+        ],
+        "counter_evidence": []
+      }
+    ],
+    "unresolved": [],
+    "plan_impact": {"level": "none", "rationale": "計画の前提を覆す新事実はなし。実行時の注意点が判明しただけ"},
+    "fabrication_check": true
+  }
+}

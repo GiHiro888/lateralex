@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-120000-underplanned",
+  "hop": 1,
+  "agent": "execution",
+  "timestamp": "2026-07-07T12:00:00+09:00",
+  "status": "ok",
+  "confidence": "low",
+  "route_request": {"next": "research", "reason": "実装方針を決めるのに一次情報の裏取りが必要"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "deliverables": [],
+    "diffs": [],
+    "test_results": [],
+    "self_review": {"severity_findings": [], "strengths": []},
+    "red_team_result": {"passed": false, "issues": ["根拠不十分なまま実装を試みた"], "fixes": ["Research Agentへ差し戻して一次情報を確認する"]},
+    "open_items": [
+      {"id": "OI1", "statement": "採用予定ライブラリの互換性が未確認", "reason": "needs_research", "suggested_route": "research"}
+    ],
+    "scope_check": {"within_plan": true, "exceptions": []},
+    "completed_work_units": [],
+    "remaining_work_units": ["T1"]
+  }
+}

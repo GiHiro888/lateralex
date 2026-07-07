@@ -1,0 +1,45 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-100000-router-analysis",
+  "hop": 1,
+  "agent": "plan",
+  "timestamp": "2026-07-07T10:00:00+09:00",
+  "status": "ok",
+  "confidence": "mid",
+  "route_request": {"next": "research", "reason": "未検証の前提(A1)とブロッキングな未解決質問(Q1)がある"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "purpose": "既存Router設計の問題点を分析する",
+    "verdict": "条件付きGo",
+    "success_criteria": [
+      {"id": "S1", "statement": "Router責務漏れの所在を具体的に特定できる", "verifiable_by": "file:line付き分析レポート"}
+    ],
+    "constraints": [
+      {"id": "C1", "statement": "分析のみ・既存コードは変更しない", "source": "ユーザー指示"}
+    ],
+    "assumptions": [
+      {"id": "A1", "statement": "Router実装がAgent固有の判定ロジックを抱え込んでいる", "verified": false}
+    ],
+    "risks": [
+      {"id": "R1", "severity": "Medium", "statement": "コード解析が不十分で原因を誤特定する", "trigger_condition": "該当箇所を読み違えた場合"}
+    ],
+    "work_units": [
+      {
+        "id": "T1",
+        "title": "分析レポート作成",
+        "description": "Router責務漏れの分析結果と修正方針を文書化する",
+        "depends_on": [],
+        "agent_hint": "execution",
+        "acceptance": "根拠(file:line)付きの分析レポートが存在する"
+      }
+    ],
+    "open_questions": [
+      {"id": "Q1", "question": "Router責務漏れの実例はコード上のどこにあるか", "blocking": true, "suggested_method": "research"}
+    ],
+    "research_needed": true,
+    "research_requests": [
+      {"id": "RR1", "question": "Routerのどこにagent固有の判定ロジックが漏れているか", "why": "責務境界の再設計方針を決めるのに必要"}
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "execution.input.schema.json",
+  "title": "Execution Agent input",
+  "description": "The dispatcher's synthesized context bundle: Plan output always, Research output only when the route passed through Research.",
+  "type": "object",
+  "required": ["plan_envelope"],
+  "additionalProperties": false,
+  "properties": {
+    "plan_envelope": {"$ref": "plan.output.schema.json"},
+    "research_envelope": {"$ref": "research.output.schema.json"}
+  }
+}

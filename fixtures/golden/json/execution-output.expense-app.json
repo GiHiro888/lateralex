@@ -1,0 +1,56 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260614-090000-expense-app",
+  "hop": 3,
+  "agent": "execution",
+  "timestamp": "2026-06-14T11:00:00+09:00",
+  "status": "ok",
+  "confidence": "high",
+  "route_request": {"next": "human", "reason": "Highの孤児記録リペアUI未実装が承認済み仕様を満たしていないため、次バッチ着手前に人間の確認が必要"},
+  "human_decisions": [
+    {
+      "id": "HD1",
+      "question": "孤児記録（精算済みだが精算履歴に現れないレコード）を操作するUIが未実装です。次バッチとして最優先で着手してよいか",
+      "options": ["次バッチで最優先実装", "現状のまま次機能へ進む", "設計を見直す"],
+      "context": "origin/fable5-audit-transcript.md turn10 High: 未精算テーブルはstatus==='未'のみ表示し孤児記録が隠れる（expense-app.html:622,573,255,259-262）。ユーザー承認済み仕様「確認後に削除/調整を促す」が未達成"
+    }
+  ],
+  "errors": [],
+  "payload": {
+    "deliverables": [
+      {"work_unit_id": "T7", "type": "diff", "path": "works/expense-app.html", "content_ref": "artifacts/T7-T11.patch", "summary": "JSON統合（ロジック層・UI層）+親子明細（構造・入力・表示）を実装（turn7 T7-T11相当）"}
+    ],
+    "diffs": [
+      {"work_unit_id": "T7", "file": "works/expense-app.html", "patch_ref": "artifacts/T7-T11.patch"}
+    ],
+    "test_results": [
+      {"name": "手動回帰: 登録→精算→削除→CSV→バックアップ→復元→全消去", "command": "manual regression walkthrough", "status": "pass", "evidence_ref": "fixtures/golden/baseline-claude.md"}
+    ],
+    "self_review": {
+      "severity_findings": [
+        {"severity": "High", "statement": "孤児記録（精算済みだが精算履歴に現れないレコード）を確認・修復するUIが無い。マージ警告は「削除または調整を検討」と案内するが手段を提供しない", "ref": "expense-app.html:622"},
+        {"severity": "Medium", "statement": "localStorage内バックアップ（expense_db_backup_*, expense_db_corrupted_*）が無制限に蓄積し、5MBクォータを圧迫しうる", "ref": "expense-app.html:803"},
+        {"severity": "Medium", "statement": "日付文字列の形式検証が無く、カンマを含む日付がCSV列をずらす可能性がある", "ref": "expense-app.html:293"},
+        {"severity": "Medium", "statement": "8列テーブル+22pxフォント+overflow-xラッパー無しでモバイル表示が横溢れする", "ref": "expense-app.html:654"}
+      ],
+      "strengths": [
+        "escapeHtmlが全ての動的挿入箇所（属性値含む）に漏れなく適用されている",
+        "payment/taxRate/settlement IDがホワイトリスト検証されている（自由文字列を許さない）",
+        "csvSafeが数式文字を先頭エスケープしBOM付与でExcel互換性を確保している",
+        "ロード時検証+破損データ隔離+破壊的操作前の自動バックアップという多層防御",
+        "新旧混在ID（数値/UUID）をString(id)比較で一貫して扱えている"
+      ]
+    },
+    "red_team_result": {
+      "passed": false,
+      "issues": ["承認済み仕様（孤児記録の確認・調整手段の提供）がHigh指摘のとおり未達成"],
+      "fixes": ["次バッチで孤児記録リペアUI（未精算テーブルへの表示+戻す/削除操作）を最優先実装する"]
+    },
+    "open_items": [
+      {"id": "OI1", "statement": "孤児記録リペアUIが未実装で承認済み仕様を満たさない", "reason": "failed", "suggested_route": "execution"}
+    ],
+    "scope_check": {"within_plan": true, "exceptions": []},
+    "completed_work_units": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11"],
+    "remaining_work_units": ["T12", "T13"]
+  }
+}

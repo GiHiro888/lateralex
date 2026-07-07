@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.0.0",
+  "task_id": "lx-20260707-090000-readme-rewrite",
+  "hop": 1,
+  "agent": "plan",
+  "timestamp": "2026-07-07T09:00:00+09:00",
+  "status": "ok",
+  "confidence": "high",
+  "route_request": {"next": "execution", "reason": "single trivial writing unit, no research needed"},
+  "human_decisions": [],
+  "errors": [],
+  "payload": {
+    "purpose": "READMEをlateralexのV2構造に合わせて書き直す",
+    "verdict": "Go",
+    "success_criteria": [
+      {"id": "S1", "statement": "README.mdがlateralexの実ディレクトリ構成を正確に反映する", "verifiable_by": "目視レビュー"}
+    ],
+    "constraints": [
+      {"id": "C1", "statement": "既存のバイリンガル規約(.md/.ja.md)を維持する", "source": "parablex README.ja.md"}
+    ],
+    "assumptions": [
+      {"id": "A1", "statement": "現行READMEの記述内容自体は概ね正しい", "verified": true, "evidence": "README.md現物確認済み"}
+    ],
+    "risks": [
+      {"id": "R1", "severity": "Low", "statement": "新旧READMEで用語が不一致になる", "trigger_condition": "改稿時に旧用語を残した場合"}
+    ],
+    "work_units": [
+      {
+        "id": "T1",
+        "title": "README.md / README.ja.mdの書き直し",
+        "description": "lateralexの実ディレクトリ構成に合わせて全面改稿する",
+        "depends_on": [],
+        "agent_hint": "execution",
+        "acceptance": "記載構造が実ディレクトリ構成と一致する"
+      }
+    ],
+    "open_questions": [],
+    "research_needed": false,
+    "research_requests": []
+  }
+}

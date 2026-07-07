@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan.input.schema.json",
+  "title": "Plan Agent input",
+  "description": "What the dispatcher assembles before invoking Plan. Not itself a hop envelope -- validated before the agent is invoked, to catch dispatcher assembly bugs early (parablex-kit human procedure Step 3-2).",
+  "type": "object",
+  "required": ["request_text", "context_files", "constraints"],
+  "additionalProperties": false,
+  "properties": {
+    "request_text": {"type": "string", "minLength": 1},
+    "context_files": {"type": "array", "items": {"type": "string"}},
+    "constraints": {"type": "array", "items": {"type": "string"}},
+    "deadline": {"type": "string"},
+    "prior_outputs": {
+      "type": "array",
+      "description": "present only on a replan re-entry (route_request from Research with plan_impact=replan_required); holds the prior plan/research envelopes",
+      "items": {"type": "object"}
+    }
+  }
+}

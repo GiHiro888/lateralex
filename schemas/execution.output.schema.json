@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "execution.output.schema.json",
+  "title": "Execution Agent output (envelope + payload)",
+  "allOf": [
+    {"$ref": "envelope.schema.json"},
+    {
+      "type": "object",
+      "properties": {
+        "agent": {"const": "execution"},
+        "payload": {"$ref": "#/$defs/executionPayload"}
+      }
+    }
+  ],
+  "$defs": {
+    "testResultItem": {
+      "type": "object",
+      "required": ["name", "command", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "command": {"type": "string", "minLength": 1},
+        "status": {"$ref": "vocab.json#/$defs/test_status"},
+        "evidence_ref": {"type": "string"}
+      },
+      "if": {
+        "properties": {"status": {"enum": ["pass", "fail"]}},
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["evidence_ref"]
+      }
+    },
+    "executionPayload": {
+      "type": "object",
+      "required": [
+        "deliverables", "diffs", "test_results", "self_review", "red_team_result",
+        "open_items", "scope_check", "completed_work_units", "remaining_work_units"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["work_unit_id", "type", "content_ref", "summary"],
+            "additionalProperties": false,
+            "properties": {
+              "work_unit_id": {"type": "string", "pattern": "^T\\d+$"},
+              "type": {"$ref": "vocab.json#/$defs/deliverable_type"},
+              "path": {"type": "string"},
+              "content_ref": {"type": "string", "minLength": 1, "description": "reference into logs/runs/<task_id>/artifacts/, not inline content"},
+              "summary": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "diffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["work_unit_id", "file", "patch_ref"],
+            "additionalProperties": false,
+            "properties": {
+              "work_unit_id": {"type": "string", "pattern": "^T\\d+$"},
+              "file": {"type": "string", "minLength": 1},
+              "patch_ref": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "test_results": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/testResultItem"}
+        },
+        "self_review": {
+          "type": "object",
+          "required": ["severity_findings", "strengths"],
+          "additionalProperties": false,
+          "properties": {
+            "severity_findings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["severity", "statement", "ref"],
+                "additionalProperties": false,
+                "properties": {
+                  "severity": {"$ref": "vocab.json#/$defs/severity"},
+                  "statement": {"type": "string", "minLength": 1},
+                  "ref": {"type": "string", "minLength": 1}
+                }
+              }
+            },
+            "strengths": {"type": "array", "items": {"type": "string", "minLength": 1}}
+          }
+        },
+        "red_team_result": {
+          "type": "object",
+          "required": ["passed", "issues", "fixes"],
+          "additionalProperties": false,
+          "description": "Mandatory self-verification block (parablex-kit human procedure Step 3-4, made machine-checkable). Every Execution hop must emit this, not just prose self-review.",
+          "properties": {
+            "passed": {"type": "boolean"},
+            "issues": {"type": "array", "items": {"type": "string"}},
+            "fixes": {"type": "array", "items": {"type": "string"}}
+          },
+          "if": {
+            "properties": {"passed": {"const": false}},
+            "required": ["passed"]
+          },
+          "then": {
+            "properties": {"issues": {"minItems": 1}, "fixes": {"minItems": 1}}
+          }
+        },
+        "open_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "statement", "reason", "suggested_route"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "statement": {"type": "string", "minLength": 1},
+              "reason": {"$ref": "vocab.json#/$defs/open_item_reason"},
+              "suggested_route": {"$ref": "vocab.json#/$defs/route_target"}
+            }
+          }
+        },
+        "scope_check": {
+          "type": "object",
+          "required": ["within_plan", "exceptions"],
+          "additionalProperties": false,
+          "properties": {
+            "within_plan": {"type": "boolean"},
+            "exceptions": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "completed_work_units": {"type": "array", "items": {"type": "string", "pattern": "^T\\d+$"}},
+        "remaining_work_units": {"type": "array", "items": {"type": "string", "pattern": "^T\\d+$"}}
+      }
+    }
+  }
+}

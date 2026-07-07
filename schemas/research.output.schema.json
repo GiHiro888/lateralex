@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research.output.schema.json",
+  "title": "Research Agent output (envelope + payload)",
+  "allOf": [
+    {"$ref": "envelope.schema.json"},
+    {
+      "type": "object",
+      "properties": {
+        "agent": {"const": "research"},
+        "payload": {"$ref": "#/$defs/researchPayload"}
+      }
+    }
+  ],
+  "$defs": {
+    "evidenceItem": {
+      "type": "object",
+      "required": ["type", "ref", "accessed"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"$ref": "vocab.json#/$defs/evidence_type"},
+        "ref": {"type": "string", "minLength": 1, "description": "URL, or file:line for code"},
+        "quote": {"type": "string"},
+        "accessed": {"type": "string", "format": "date"}
+      }
+    },
+    "researchPayload": {
+      "type": "object",
+      "required": ["answers", "unresolved", "plan_impact", "fabrication_check"],
+      "additionalProperties": false,
+      "properties": {
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["request_id", "conclusion", "applicability", "confidence", "evidence", "counter_evidence"],
+            "additionalProperties": false,
+            "properties": {
+              "request_id": {"type": "string", "minLength": 1},
+              "conclusion": {"type": "string", "minLength": 1},
+              "applicability": {"$ref": "vocab.json#/$defs/applicability"},
+              "confidence": {"$ref": "vocab.json#/$defs/confidence"},
+              "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidenceItem"}, "minItems": 1},
+              "counter_evidence": {"type": "array", "items": {"$ref": "#/$defs/evidenceItem"}}
+            }
+          }
+        },
+        "comparison": {
+          "type": "object",
+          "required": ["criteria", "options", "recommendation"],
+          "additionalProperties": false,
+          "properties": {
+            "criteria": {"type": "array", "items": {"type": "string"}},
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "cells"],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {"type": "string", "minLength": 1},
+                  "cells": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["criterion", "value", "source"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "criterion": {"type": "string", "minLength": 1},
+                        "value": {"type": "string", "minLength": 1},
+                        "source": {"type": "string", "minLength": 1}
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "recommendation": {"type": "string", "minLength": 1}
+          }
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["request_id", "reason", "suggestion"],
+            "additionalProperties": false,
+            "properties": {
+              "request_id": {"type": "string", "minLength": 1},
+              "reason": {"$ref": "vocab.json#/$defs/unresolved_reason"},
+              "suggestion": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "plan_impact": {
+          "type": "object",
+          "required": ["level", "rationale"],
+          "additionalProperties": false,
+          "properties": {
+            "level": {"$ref": "vocab.json#/$defs/plan_impact"},
+            "rationale": {"type": "string", "minLength": 1}
+          }
+        },
+        "fabrication_check": {
+          "type": "boolean",
+          "description": "self-attestation that all refs are real; validate.py --check-refs machine-verifies file:line refs"
+        }
+      }
+    }
+  }
+}

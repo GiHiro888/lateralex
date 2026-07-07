@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research.input.schema.json",
+  "title": "Research Agent input",
+  "description": "The dispatcher passes the full Plan envelope plus which research_requests to focus on.",
+  "type": "object",
+  "required": ["plan_envelope", "focus_request_ids"],
+  "additionalProperties": false,
+  "properties": {
+    "plan_envelope": {"$ref": "plan.output.schema.json"},
+    "focus_request_ids": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1
+    }
+  }
+}
