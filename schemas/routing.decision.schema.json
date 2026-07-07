@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "routing.decision.schema.json",
+  "title": "route.py decision output",
+  "description": "What scripts/lateralex/route.py writes to decision-NN.json after evaluating a handoff. Authoritative record of the next hop -- overrides the agent's own route_request when they disagree.",
+  "type": "object",
+  "required": ["task_id", "hop", "outcome", "next", "reason", "proposed_next", "overridden", "counters", "errors"],
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^lx-\\d{8}-\\d{6}-[a-z0-9-]+$"
+    },
+    "hop": {"type": "integer", "minimum": 1},
+    "outcome": {"$ref": "vocab.json#/$defs/routing_decision_outcome"},
+    "next": {
+      "$ref": "vocab.json#/$defs/route_target",
+      "description": "authoritative next hop. 'human' covers both explicit human-escalation and retry_same_agent-exhausted cases; see errors[] for why"
+    },
+    "reason": {"type": "string", "minLength": 1},
+    "proposed_next": {
+      "anyOf": [
+        {"$ref": "vocab.json#/$defs/route_target"},
+        {"type": "null"}
+      ],
+      "description": "the agent's own route_request.next, kept for audit even when overridden. null only when the hop itself failed schema validation before route_request could be read"
+    },
+    "overridden": {
+      "type": "boolean",
+      "description": "true when `next` differs from `proposed_next`"
+    },
+    "counters": {
+      "type": "object",
+      "required": ["hops", "plan_entries", "research_entries", "execution_batches", "schema_retries", "consecutive_overrides"],
+      "additionalProperties": false,
+      "properties": {
+        "hops": {"type": "integer", "minimum": 0},
+        "plan_entries": {"type": "integer", "minimum": 0},
+        "research_entries": {"type": "integer", "minimum": 0},
+        "execution_batches": {"type": "integer", "minimum": 0},
+        "schema_retries": {"type": "integer", "minimum": 0},
+        "consecutive_overrides": {"type": "integer", "minimum": 0}
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {"$ref": "vocab.json#/$defs/error_code"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"outcome": {"const": "done"}}, "required": ["outcome"]},
+      "then": {"properties": {"next": {"const": "done"}}}
+    },
+    {
+      "if": {"properties": {"outcome": {"const": "human"}}, "required": ["outcome"]},
+      "then": {"properties": {"next": {"const": "human"}}}
+    },
+    {
+      "if": {"properties": {"outcome": {"const": "retry_same_agent"}}, "required": ["outcome"]},
+      "then": {"properties": {"next": {"$ref": "vocab.json#/$defs/agent_name"}}}
+    }
+  ]
+}

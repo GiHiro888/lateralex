@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rules.schema.json",
+  "title": "route.py loop-guard thresholds",
+  "description": "Validates scripts/lateralex/rules.json. Keeping thresholds as data (not constants in route.py) means they can be tuned without touching the routing engine -- adopted from the parablex-kit human migration procedure's router/rules.json pattern.",
+  "type": "object",
+  "required": [
+    "max_hops", "max_plan_entries", "max_research_entries",
+    "max_execution_batches", "max_schema_retries", "override_escalation_threshold"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "max_hops": {"type": "integer", "minimum": 1},
+    "max_plan_entries": {"type": "integer", "minimum": 1},
+    "max_research_entries": {"type": "integer", "minimum": 1},
+    "max_execution_batches": {"type": "integer", "minimum": 1},
+    "max_schema_retries": {"type": "integer", "minimum": 0},
+    "override_escalation_threshold": {"type": "integer", "minimum": 1}
+  }
+}

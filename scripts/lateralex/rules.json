@@ -1,0 +1,8 @@
+{
+  "max_hops": 8,
+  "max_plan_entries": 2,
+  "max_research_entries": 2,
+  "max_execution_batches": 3,
+  "max_schema_retries": 1,
+  "override_escalation_threshold": 2
+}
