@@ -39,28 +39,40 @@ lateralex/
     agents/{plan,research,execution}/prompt.md + capabilities.json
     references/             # checklist-*.md（parablex由来）・K-ノート
     VERIFICATION.md
-  schemas/                  # JSON Schema — 契約そのもの
-    vocab.json, envelope.schema.json, {plan,research,execution}.{input,output}.schema.json,
-    routing.decision.schema.json
+  schemas/                  # JSON Schema (draft 2020-12) —契約そのもの
+    vocab.json, envelope.schema.json, rules.schema.json,
+    {plan,research,execution}.{input,output}.schema.json, routing.decision.schema.json
   scripts/lateralex/        # Python: vocab.py, validate.py, route.py, rules.json, logger.py, pipeline_dryrun.py
   .claude/agents/           # Claude Code薄アダプタ（cwd=lateralexでのみ読込）
   adapters/claude-code/DISPATCHER.md   # 運用手順書（メインセッション/Python分担）
   fixtures/
-    golden/                 # parablexトランスクリプト＋baseline凍結コピー。黄金ハンドオフJSON
+    golden/                 # parablexトランスクリプト＋baseline凍結コピー。黄金ハンドオフJSON（json/）
     smoke/                  # 手動確認用の最小2-3hop例
     invalid/                # schema別の否定系
-  tests/                    # pytest: vocab / validate / route / golden fixtures
+  tests/                    # pytest: vocab / validate / route / logger / golden fixtures
+  pytest.ini                # pythonpath=scripts でlateralexパッケージを解決
   logs/runs/                # 実行ごとのJSONL＋hopファイル（gitignore。良質なrunはfixtures/goldenへ昇格）
 ```
 
 ## 使い方（Claude Code）
 `.claude/agents/`が読み込まれるよう、`cwd = works/lateralex/`でClaude Codeを起動する。[`adapters/claude-code/DISPATCHER.md`](adapters/claude-code/DISPATCHER.md)手順に従う：メインセッションが入力を組み立て、Agent toolでサブエージェントを起動、ハンドオフJSONを保存、`python -m lateralex.route`で次の一手を決定論的に決める——モデルに次に何がしたいか尋ねるのではない。
 
+## テスト
+```
+pip install -r scripts/requirements.txt   # jsonschema, pytest
+pytest                                     # 69テスト：vocab・schema検証・ルーティング述語・logger・golden fixture
+python -m lateralex.pipeline_dryrun --task-id lx-demo \
+  --hop plan:fixtures/golden/json/plan-output.expense-app.json \
+  --hop research:fixtures/golden/json/research-output.expense-app.json \
+  --hop execution:fixtures/golden/json/execution-output.expense-app.json
+```
+（`python3 -m venv`がシンボリックリンクエラーで失敗する場合、クロスファイルシステムマウント上にいる可能性が高い——ネイティブなパスにvenvを作る。例：`python3 -m venv ~/.venvs/lateralex`）
+
 ## 能力フォールバック
 弱いモデルで運用する場合は、人間が`validate.py`/`route.py`を手動実行し、各hopのJSONを直接確認する。schemaがそのまま検証プロトコルになる。
 
 ## 状態
-アーキテクチャ・契約・ルーティング述語は実装済み。他モデルランタイム（Codex/Gemini）への移植性は`core/`分離を除き未検証（`adapters/README.md`公開時に追記予定）。
+schema群・決定論層（`validate.py`/`route.py`/`logger.py`）・DOCTRINE・3エージェント全プロンプト・DISPATCHER手順書・VERIFICATIONは実装・テスト済み（69テスト合格、golden 3hop expense-appフィクスチャのE2Eドライラン含む）。他モデルランタイム（Codex/Gemini）への移植性は`core/`分離を除き未検証（`adapters/README.md`公開時に追記予定）——本READMEの中で唯一、実証済みの事実ではなく設計意図に留まる主張。
 
 ## ライセンス
 MIT — [LICENSE](LICENSE)参照。© 2026 GiHiro888。

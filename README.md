@@ -39,28 +39,40 @@ lateralex/
     agents/{plan,research,execution}/prompt.md + capabilities.json
     references/             # checklist-*.md (from parablex), K-note
     VERIFICATION.md
-  schemas/                  # JSON Schema — the actual contracts
-    vocab.json, envelope.schema.json, {plan,research,execution}.{input,output}.schema.json,
-    routing.decision.schema.json
+  schemas/                  # JSON Schema (draft 2020-12) — the actual contracts
+    vocab.json, envelope.schema.json, rules.schema.json,
+    {plan,research,execution}.{input,output}.schema.json, routing.decision.schema.json
   scripts/lateralex/        # Python: vocab.py, validate.py, route.py, rules.json, logger.py, pipeline_dryrun.py
   .claude/agents/           # thin Claude Code adapters (only read when cwd = lateralex/)
   adapters/claude-code/DISPATCHER.md   # orchestration runbook (main session <-> Python split)
   fixtures/
-    golden/                 # frozen parablex transcript + baseline; golden handoff JSON
+    golden/                 # frozen parablex transcript + baseline; golden handoff JSON (json/)
     smoke/                  # minimal 2-3 hop examples for fast manual checks
     invalid/                # negative fixtures per schema
-  tests/                    # pytest: vocab / validate / route / golden fixtures
+  tests/                    # pytest: vocab / validate / route / logger / golden fixtures
+  pytest.ini                # pythonpath=scripts so `pytest` resolves the lateralex package
   logs/runs/                # per-run JSONL + hop files (gitignored; promote good runs to fixtures/golden)
 ```
 
 ## Usage (Claude Code)
 Start Claude Code with `cwd = works/lateralex/` so `.claude/agents/` loads. Follow [`adapters/claude-code/DISPATCHER.md`](adapters/claude-code/DISPATCHER.md): the main session assembles input, invokes a subagent via the Agent tool, saves the handoff JSON, then runs `python -m lateralex.route` to get the next hop — deterministically, not by asking the model what it wants to do next.
 
+## Testing
+```
+pip install -r scripts/requirements.txt   # jsonschema, pytest
+pytest                                     # 69 tests: vocab, schema validation, routing predicate, logger, golden fixtures
+python -m lateralex.pipeline_dryrun --task-id lx-demo \
+  --hop plan:fixtures/golden/json/plan-output.expense-app.json \
+  --hop research:fixtures/golden/json/research-output.expense-app.json \
+  --hop execution:fixtures/golden/json/execution-output.expense-app.json
+```
+(If `python3 -m venv` fails with a symlink error, you're likely on a cross-filesystem mount — create the venv on a native path instead, e.g. `python3 -m venv ~/.venvs/lateralex`.)
+
 ## Capability fallback
 On a weaker model, a human runs `validate.py`/`route.py` by hand and checks each hop's JSON directly — the schema is the verification protocol either way.
 
 ## Status
-Architecture, contracts, and routing predicates are implemented; portability to other model runtimes (Codex/Gemini) beyond the `core/` split is un-verified (see `adapters/README.md` when it lands).
+Schemas, the decision-layer (`validate.py`/`route.py`/`logger.py`), DOCTRINE, all three agent prompts, the DISPATCHER runbook, and VERIFICATION are implemented and tested (69 passing tests, including an end-to-end dry run of the golden 3-hop expense-app fixture). Portability to other model runtimes (Codex/Gemini) beyond the `core/` split is un-verified (see `adapters/README.md` when it lands) — that's the one claim in this README that's still a design intent, not a demonstrated fact.
 
 ## License
 MIT — see [LICENSE](LICENSE). © 2026 GiHiro888.
