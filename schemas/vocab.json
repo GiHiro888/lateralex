@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vocab.json",
+  "title": "lateralex controlled vocabulary",
+  "description": "Single source of truth for every enum used across the lateralex JSON contracts. Other schemas MUST $ref into this file's $defs rather than repeating enum literals, so vocabulary drift is structurally impossible instead of merely tested for. Values marked (JA canonical) preserve parablex V1's Japanese enum literals per user instruction; ASCII values are used elsewhere for portability.",
+  "$defs": {
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "mid", "low"],
+      "description": "high=直接確認・再現可 / mid=理論上・実害頻度低 / low=推測・未確認 (parablex DOCTRINE principle 4)"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["Critical", "High", "Medium", "Low"],
+      "description": "parablex DOCTRINE severity rubric (coding). Critical=data loss/auth bypass/RCE; High=exploitable under specific conditions; Medium=limited-condition integrity/UX degradation; Low=minor/maintainability"
+    },
+    "rating": {
+      "type": "string",
+      "enum": ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D"],
+      "description": "overall quality grade (parablex final-quality mode). ASCII hyphen used for the minus modifier; V1 prose renders it as \"A−\" (U+2212)"
+    },
+    "plan_verdict": {
+      "type": "string",
+      "enum": ["Go", "条件付きGo", "要再設計"],
+      "description": "parablex-plan verdict (JA canonical, per user's output-language convention)"
+    },
+    "applicability": {
+      "type": "string",
+      "enum": ["即採用", "要検証", "見送り"],
+      "description": "parablex-research applicability tier (JA canonical)"
+    },
+    "agent_name": {
+      "type": "string",
+      "enum": ["plan", "research", "execution"]
+    },
+    "envelope_status": {
+      "type": "string",
+      "enum": ["ok", "needs_input", "error"]
+    },
+    "route_target": {
+      "type": "string",
+      "enum": ["plan", "research", "execution", "done", "human"]
+    },
+    "error_code": {
+      "type": "string",
+      "enum": [
+        "E_SCHEMA",
+        "E_MISSING_INPUT",
+        "E_SCOPE_EXCEEDED",
+        "E_EVIDENCE_UNAVAILABLE",
+        "E_TOOL_FAILURE",
+        "E_LOOP_LIMIT",
+        "E_EMPTY_PLAN"
+      ]
+    },
+    "evidence_type": {
+      "type": "string",
+      "enum": ["primary", "secondary", "tertiary", "code"],
+      "description": "source-quality hierarchy (parablex-research); code=file:line reference"
+    },
+    "plan_impact": {
+      "type": "string",
+      "enum": ["none", "minor", "replan_required"]
+    },
+    "unresolved_reason": {
+      "type": "string",
+      "enum": ["no_source_found", "conflicting_sources", "needs_experiment", "out_of_scope"]
+    },
+    "deliverable_type": {
+      "type": "string",
+      "enum": ["code", "diff", "document", "config"]
+    },
+    "test_status": {
+      "type": "string",
+      "enum": ["pass", "fail", "skipped", "not_run"]
+    },
+    "open_item_reason": {
+      "type": "string",
+      "enum": ["blocked_by_decision", "out_of_scope", "needs_research", "failed"]
+    },
+    "suggested_method": {
+      "type": "string",
+      "enum": ["research", "human"]
+    },
+    "routing_decision_outcome": {
+      "type": "string",
+      "enum": ["route", "done", "human", "retry_same_agent"]
+    }
+  }
+}

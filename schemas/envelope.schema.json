@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "envelope.schema.json",
+  "title": "lateralex handoff envelope",
+  "description": "Common envelope every agent handoff must satisfy, regardless of which agent produced it. Agent-specific output schemas (plan.output.schema.json etc.) extend this via allOf and constrain `payload` further. `payload` here is intentionally unconstrained (any object) -- the per-agent schemas are the payload's actual contract.",
+  "type": "object",
+  "required": ["schema_version", "task_id", "hop", "agent", "timestamp", "status", "confidence", "route_request", "human_decisions", "errors", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "const": "2.0.0"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^lx-\\d{8}-\\d{6}-[a-z0-9-]+$",
+      "description": "lx-YYYYMMDD-HHMMSS-<slug>; matches the run directory name under logs/runs/"
+    },
+    "hop": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "agent": {
+      "$ref": "vocab.json#/$defs/agent_name"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "$ref": "vocab.json#/$defs/envelope_status"
+    },
+    "confidence": {
+      "$ref": "vocab.json#/$defs/confidence"
+    },
+    "route_request": {
+      "type": "object",
+      "required": ["next", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "next": {
+          "$ref": "vocab.json#/$defs/route_target"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_inputs": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      },
+      "description": "This is a PROPOSAL from the agent. Authority over the actual next hop rests with scripts/lateralex/route.py, not this field."
+    },
+    "human_decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "options", "context"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1},
+          "options": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "context": {"type": "string"}
+        }
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {"$ref": "vocab.json#/$defs/error_code"},
+          "message": {"type": "string", "minLength": 1},
+          "detail": {"type": "string"}
+        }
+      }
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}
