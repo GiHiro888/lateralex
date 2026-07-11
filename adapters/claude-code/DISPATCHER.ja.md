@@ -4,9 +4,13 @@
 
 ## 前提条件
 
-- **cwd = `works/lateralex/`** で起動（または`cd`）——`.claude/agents/lateralex-{plan,research,execution}.md`はClaude Code起動時のプロジェクトディレクトリからしか読み込まれない
+lateralexには2つの運用モードがある：
+
+- **スタンドアロン開発モード**（本文書のデフォルト。`pytest`／`pipeline_dryrun`によるREADMEのテスト運用で使用）：**cwd = `works/lateralex/`** で起動（または`cd`）——`agents/lateralex-{plan,research,execution}.md`はClaude Code起動時のプロジェクトディレクトリからしか読み込まれない。以下の全パス（`scripts/...`・`schemas/...`・`logs/runs/...`）はこのcwdからの相対パス
+- **プラグインモード**（`/plugin install lateralex@lateralex`でインストール済み）：cwd制約なし——プラグインの`agents/`・`skills/lateralex/SKILL.md`はセッションのcwdに関わらず自動発見される。以下でlateralexリポジトリルート相対と書かれている全パス（`scripts/...`・`schemas/...`・`core/...`・`fixtures/...`）は代わりに`${CLAUDE_PLUGIN_ROOT}/<path>`として解決する。`scripts/lateralex`配下を叩くBash呼び出しはサブシェルで包み、メインセッション自身のcwdを汚さない：例 `(cd "$CLAUDE_PLUGIN_ROOT" && python -m lateralex.validate ...)`。`logs/runs/<task_id>/`はこのモードでは`${CLAUDE_PLUGIN_ROOT}/logs/runs/...`ではない——プラグインキャッシュは更新で上書きされ得るため、hop履歴は作業対象プロジェクト側に書く：`<target-project>/.lateralex/logs/runs/<task_id>/`。この上書きルールの正本は`skills/lateralex/SKILL.md`を参照
+
 - Python依存関係導入済み：`pip install -r scripts/requirements.txt`（またはvenv。`python3 -m venv`がクロスファイルシステムマウント上で失敗する場合は、ネイティブなパス上（例：`~/.venvs/lateralex`）にvenvを作り、`python -m lateralex.*`をpytest外で直接実行する際は`PYTHONPATH=scripts`を指定する）
-- 実際の作業対象プロジェクト（ユーザー依頼による）はlateralex自体とは**別ディレクトリ**の場合がある（例：`../Expense tracking/`）。問題ない——cwd=lateralexは`.claude/agents/`定義の読込にのみ影響し、Executionが読み書きできる対象を制限しない。`work_units[]`のパスはlateralexではなく**その対象プロジェクト**からの相対パスで与える
+- 実際の作業対象プロジェクト（ユーザー依頼による）はlateralex自体とは**別ディレクトリ**の場合がある（例：`../Expense tracking/`）。問題ない——cwd=lateralex（スタンドアロンモード）または`${CLAUDE_PLUGIN_ROOT}`（プラグインモード）はエージェント定義・スクリプトの読込にのみ影響し、Executionが読み書きできる対象を制限しない。`work_units[]`のパスはlateralexではなく**その対象プロジェクト**からの相対パスで与える
 
 ## 新規タスク開始
 

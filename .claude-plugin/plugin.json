@@ -1,0 +1,11 @@
+{
+  "name": "lateralex",
+  "version": "0.1.0",
+  "description": "Plan/Research/Executionの3エージェント編成による監査・調査・実装パイプライン。JSON Schema契約と決定論的ルーティングで構成",
+  "author": {
+    "name": "GiHiro888"
+  },
+  "repository": "https://github.com/GiHiro888/lateralex",
+  "license": "MIT",
+  "keywords": ["audit", "code-review", "research", "planning", "multi-agent"]
+}

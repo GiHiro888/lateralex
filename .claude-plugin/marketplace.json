@@ -1,0 +1,13 @@
+{
+  "name": "lateralex",
+  "owner": {
+    "name": "GiHiro888"
+  },
+  "plugins": [
+    {
+      "name": "lateralex",
+      "version": "0.1.0",
+      "source": "./"
+    }
+  ]
+}

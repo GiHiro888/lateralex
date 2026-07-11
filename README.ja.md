@@ -34,6 +34,9 @@ Plan Agent  --route_request-->  Research Agent  --route_request-->  Execution Ag
 ## 構成
 ```
 lateralex/
+  .claude-plugin/
+    plugin.json              # プラグインマニフェスト（name/version/description/repository）
+    marketplace.json          # 本リポジトリ単体を単一プラグインのマーケットプレイスとしても機能させる
   core/                     # モデル非依存 — DOCTRINE・エージェントプロンプト・チェックリスト・VERIFICATION
     DOCTRINE.md / .ja.md
     agents/{plan,research,execution}/prompt.md + capabilities.json
@@ -43,7 +46,8 @@ lateralex/
     vocab.json, envelope.schema.json, rules.schema.json,
     {plan,research,execution}.{input,output}.schema.json, routing.decision.schema.json
   scripts/lateralex/        # Python: vocab.py, validate.py, route.py, rules.json, logger.py, pipeline_dryrun.py
-  .claude/agents/           # Claude Code薄アダプタ（cwd=lateralexでのみ読込）
+  agents/                   # Claude Codeサブエージェント薄アダプタ（プラグインルート直下がデフォルト発見先。パスは${CLAUDE_PLUGIN_ROOT}基準）
+  skills/lateralex/SKILL.md # Skillツールのエントリポイント。監査・調査・計画・執筆系キーワードでトリガー
   adapters/claude-code/DISPATCHER.md   # 運用手順書（メインセッション/Python分担）
   fixtures/
     golden/                 # parablexトランスクリプト＋baseline凍結コピー。黄金ハンドオフJSON（json/）
@@ -55,7 +59,15 @@ lateralex/
 ```
 
 ## 使い方（Claude Code）
-`.claude/agents/`が読み込まれるよう、`cwd = works/lateralex/`でClaude Codeを起動する。[`adapters/claude-code/DISPATCHER.md`](adapters/claude-code/DISPATCHER.md)手順に従う：メインセッションが入力を組み立て、Agent toolでサブエージェントを起動、ハンドオフJSONを保存、`python -m lateralex.route`で次の一手を決定論的に決める——モデルに次に何がしたいか尋ねるのではない。
+
+**プラグインとして（汎用利用の推奨方法）** — 本リポジトリから任意のプロジェクトへインストール。cwd制約なし：
+```
+/plugin marketplace add GiHiro888/lateralex
+/plugin install lateralex@lateralex
+```
+その後、監査・調査・計画・執筆系のキーワードを含む依頼でトリガーする（全トリガー語は`skills/lateralex/SKILL.md`参照）。このskillが[`adapters/claude-code/DISPATCHER.md`](adapters/claude-code/DISPATCHER.md)を読み、そこに書かれたリポジトリ相対パスを全て`${CLAUDE_PLUGIN_ROOT}`基準で解決する——詳細はDISPATCHER.mdの前提条件セクション「プラグインモード」の注記を参照。
+
+**スタンドアロン開発チェックアウト**（開発時、または下記の`pytest`／`pipeline_dryrun`運用向け）：`agents/`が直接読み込まれるよう、`cwd = works/lateralex/`でClaude Codeを起動する。[`adapters/claude-code/DISPATCHER.md`](adapters/claude-code/DISPATCHER.md)手順に従う：メインセッションが入力を組み立て、Agent toolでサブエージェントを起動、ハンドオフJSONを保存、`python -m lateralex.route`で次の一手を決定論的に決める——モデルに次に何がしたいか尋ねるのではない。
 
 ## テスト
 ```

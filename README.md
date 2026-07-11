@@ -34,6 +34,9 @@ Routing is a decision function, not a suggestion: each agent proposes a `route_r
 ## Layout
 ```
 lateralex/
+  .claude-plugin/
+    plugin.json              # plugin manifest (name/version/description/repository)
+    marketplace.json          # lets this repo double as its own single-plugin marketplace
   core/                     # model-agnostic — DOCTRINE, agent prompts, checklists, VERIFICATION
     DOCTRINE.md / .ja.md
     agents/{plan,research,execution}/prompt.md + capabilities.json
@@ -43,7 +46,8 @@ lateralex/
     vocab.json, envelope.schema.json, rules.schema.json,
     {plan,research,execution}.{input,output}.schema.json, routing.decision.schema.json
   scripts/lateralex/        # Python: vocab.py, validate.py, route.py, rules.json, logger.py, pipeline_dryrun.py
-  .claude/agents/           # thin Claude Code adapters (only read when cwd = lateralex/)
+  agents/                   # thin Claude Code subagent adapters (plugin-root default dir; paths use ${CLAUDE_PLUGIN_ROOT})
+  skills/lateralex/SKILL.md # Skill-tool entrypoint; triggers on audit/research/plan/writing keywords
   adapters/claude-code/DISPATCHER.md   # orchestration runbook (main session <-> Python split)
   fixtures/
     golden/                 # frozen parablex transcript + baseline; golden handoff JSON (json/)
@@ -55,7 +59,15 @@ lateralex/
 ```
 
 ## Usage (Claude Code)
-Start Claude Code with `cwd = works/lateralex/` so `.claude/agents/` loads. Follow [`adapters/claude-code/DISPATCHER.md`](adapters/claude-code/DISPATCHER.md): the main session assembles input, invokes a subagent via the Agent tool, saves the handoff JSON, then runs `python -m lateralex.route` to get the next hop — deterministically, not by asking the model what it wants to do next.
+
+**As a plugin (recommended for general use)** — install from this repo, in any project, no cwd requirement:
+```
+/plugin marketplace add GiHiro888/lateralex
+/plugin install lateralex@lateralex
+```
+Then trigger it with a request containing an audit/research/planning/writing keyword (see `skills/lateralex/SKILL.md` for the full trigger list). The skill reads [`adapters/claude-code/DISPATCHER.md`](adapters/claude-code/DISPATCHER.md) and resolves all its repo-relative paths against `${CLAUDE_PLUGIN_ROOT}` instead of cwd — see the "Plugin mode" note in DISPATCHER.md's Prerequisites section.
+
+**Standalone dev checkout** (for development, or the `pytest`/`pipeline_dryrun` workflow below): start Claude Code with `cwd = works/lateralex/` so `agents/` loads directly. Follow [`adapters/claude-code/DISPATCHER.md`](adapters/claude-code/DISPATCHER.md): the main session assembles input, invokes a subagent via the Agent tool, saves the handoff JSON, then runs `python -m lateralex.route` to get the next hop — deterministically, not by asking the model what it wants to do next.
 
 ## Testing
 ```

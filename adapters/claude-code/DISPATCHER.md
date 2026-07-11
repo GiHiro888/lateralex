@@ -4,9 +4,30 @@
 
 ## Prerequisites
 
-- Start (or `cd`) with **cwd = `works/lateralex/`** — `.claude/agents/lateralex-{plan,research,execution}.md` are only loaded from the project directory Claude Code was started in.
+lateralex has two operating modes:
+
+- **Standalone dev mode** (this document's default, used for development and
+  the `pytest`/`pipeline_dryrun` workflow in the README): start (or `cd`)
+  with **cwd = `works/lateralex/`** — `agents/lateralex-{plan,research,execution}.md`
+  are only loaded from the project directory Claude Code was started in. All
+  paths below (`scripts/...`, `schemas/...`, `logs/runs/...`) are relative to
+  that cwd.
+- **Plugin mode** (installed via `/plugin install lateralex@lateralex`): no
+  cwd requirement — the plugin's `agents/` and `skills/lateralex/SKILL.md`
+  are auto-discovered regardless of session cwd. Every path below that is
+  relative to the lateralex repo root (`scripts/...`, `schemas/...`,
+  `core/...`, `fixtures/...`) resolves as `${CLAUDE_PLUGIN_ROOT}/<path>`
+  instead; wrap `scripts/lateralex` Bash invocations in a subshell so the
+  main session's own cwd is left untouched, e.g.
+  `(cd "$CLAUDE_PLUGIN_ROOT" && python -m lateralex.validate ...)`. `logs/runs/<task_id>/`
+  is **not** `${CLAUDE_PLUGIN_ROOT}/logs/runs/...` in this mode — the plugin
+  cache can be overwritten on update, so write hop history under the target
+  project instead: `<target-project>/.lateralex/logs/runs/<task_id>/`. See
+  `skills/lateralex/SKILL.md` for the authoritative statement of this
+  override.
+
 - Python deps installed: `pip install -r scripts/requirements.txt` (or use a venv; see note below if `python3 -m venv` fails on a cross-filesystem mount — create the venv on a native path instead, e.g. `~/.venvs/lateralex`, and set `PYTHONPATH=scripts` when invoking `python -m lateralex.*` directly outside pytest).
-- The project actually being worked on (per the user's request) may be a **different directory** than lateralex itself — e.g. `../Expense tracking/`. That's fine: cwd=lateralex only controls which `.claude/agents/` definitions load, not which files Execution can read/write. Give Execution's `work_units[]` paths relative to *that* project, not to lateralex.
+- The project actually being worked on (per the user's request) may be a **different directory** than lateralex itself — e.g. `../Expense tracking/`. That's fine: cwd=lateralex (standalone mode) or `${CLAUDE_PLUGIN_ROOT}` (plugin mode) only controls which agent definitions and scripts load, not which files Execution can read/write. Give Execution's `work_units[]` paths relative to *that* project, not to lateralex.
 
 ## Starting a new task
 
